@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ loja_nome }} - Sistema de Gerenciamento</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            /* Nova paleta de cores rosa/pink fashion */
+            background: linear-gradient(135deg, #ffc0cb 0%, #ff69b4 50%, #e91e8c 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Colunas laterais com logos em loop */
+        .logo-column {
+            position: fixed;
+            width: 80px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            animation: scrollUp 20s linear infinite;
+            z-index: 1;
+        }
+
+        .logo-column.left {
+            left: 20px;
+        }
+
+        .logo-column.right {
+            right: 20px;
+        }
+
+        .logo-column img {
+            width: 60px;
+            height: auto;
+            opacity: 0.2;
+            filter: brightness(0) invert(1);
+        }
+
+        @keyframes scrollUp {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-50%);
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Logo ao lado do título */
+        .header-left img {
+            width: 80px;
+            height: auto;
+        }
+
+        .header-title h1 {
+            color: #e91e8c;
+            font-size: 2.5em;
+            margin-bottom: 5px;
+            font-family: 'Georgia', serif;
+        }
+
+        /* Versículo bíblico e hino */
+        .header-title p {
+            color: #666;
+            font-size: 0.95em;
+            font-style: italic;
+            max-width: 600px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .user-info {
+            text-align: right;
+            margin-right: 15px;
+        }
+
+        .user-info strong {
+            color: #e91e8c;
+            font-size: 1.1em;
+        }
+
+        .user-info small {
+            color: #999;
+            display: block;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #e91e8c;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #ff69b4 0%, #e91e8c 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .tab-button.admin-only {
+            background: linear-gradient(135deg, #ffc0cb 0%, #ff69b4 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff69b4 0%, #e91e8c 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(233, 30, 140, 0.4);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 12px;
+        }
+
+        /* Botões modernos de forma de pagamento */
+        .payment-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .payment-btn {
+            padding: 20px;
+            border: 3px solid #ffc0cb;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 1em;
+            font-weight: bold;
+        }
+
+        .payment-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .payment-btn.selected {
+            border-color: #e91e8c;
+            background: linear-gradient(135deg, #ff69b4 0%, #e91e8c 100%);
+            color: white;
+        }
+
+        .payment-btn .icon {
+            font-size: 2.5em;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        /* Card de pré-datado */
+        .pre-datado-card {
+            background: white;
+            border: 3px solid #28a745;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .pre-datado-card.vencido {
+            border-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .pre-datado-card h4 {
+            color: #e91e8c;
+            margin-bottom: 10px;
+        }
+
+        .pre-datado-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .pre-datado-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-content.large {
+            max-width: 900px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e91e8c;
+        }
+
+        .modal-header h2 {
+            color: #e91e8c;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2em;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ffc0cb;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #e91e8c;
+        }
+
+        /* Tabela */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th {
+            background: linear-gradient(135deg, #ff69b4 0%, #e91e8c 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tr:hover {
+            background: #fff0f5;
+        }
+
+        /* Lista de produtos na venda */
+        .produto-selecionado {
+            background: #fff0f5;
+            border: 2px solid #e91e8c;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .produto-selecionado h4 {
+            color: #e91e8c;
+            margin-bottom: 10px;
+        }
+
+        .produto-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ffc0cb;
+            border-radius: 12px;
+            font-size: 1em;
+        }
+
+        .resultado-busca {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .produto-item {
+            padding: 15px;
+            border: 2px solid #ffc0cb;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .produto-item:hover {
+            border-color: #e91e8c;
+            background: #fff0f5;
+            transform: translateX(5px);
+        }
+
+        .total-venda {
+            background: linear-gradient(135deg, #ff69b4 0%, #e91e8c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* Estilos para fechamento e relatórios */
+        .filter-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .filter-btn {
+            padding: 12px 30px;
+            border: 2px solid #e91e8c;
+            border-radius: 12px;
+            background: white;
+            color: #e91e8c;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #ff69b4 0%, #e91e8c 100%);
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ff69b4 0%, #e91e8c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card.info {
+            background: linear-gradient(135deg, #ffc0cb 0%, #ff69b4 100%);
+        }
+
+        /* Log de atividades */
+        .log-entry {
+            background: #fff0f5;
+            border-left: 4px solid #e91e8c;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        .log-entry .log-time {
+            color: #999;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .log-entry .log-user {
+            color: #e91e8c;
+            font-weight: bold;
+        }
+
+        .log-entry .log-action {
+            color: #333;
+            margin: 5px 0;
+        }
+
+        .log-entry .log-details {
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <!-- Colunas laterais com logo em loop -->
+    <div class="logo-column left">
+        <!-- Corrigido caminho da logo -->
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+    </div>
+
+    <div class="logo-column right">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <!-- Corrigido caminho da logo -->
+                <img src="/static/logo.png" alt="{{ loja_nome }}">
+                <div class="header-title">
+                    <h1>{{ loja_nome | upper }}</h1>
+                    <p>"Tudo posso naquele que me fortalece" - Filipenses 4:13 | Hino 300 - Harpa Cristã</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <strong id="usuarioNome"></strong>
+                    <small id="usuarioNivel"></small>
+                </div>
+                <button class="btn btn-logout" onclick="logout()">Sair</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <!-- Vendas como primeira aba (ordem alterada) -->
+            <button class="tab-button active" onclick="switchTab('vendas')">Vendas</button>
+            <button class="tab-button" onclick="switchTab('estoque')">Estoque</button>
+            <button class="tab-button" onclick="switchTab('pre-datados')">Pré-Datados</button>
+            <button id="btnFechamento" class="tab-button" onclick="switchTab('fechamento')" style="display:none;">Fechamento</button>
+            <button id="btnLogs" class="tab-button admin-only" onclick="switchTab('logs')" style="display:none;">Logs</button>
+            <button id="btnUsuarios" class="tab-button admin-only" onclick="switchTab('usuarios')" style="display:none;">Usuários</button>
+        </div>
+
+        <!-- ABA VENDAS agora é a primeira -->
+        <div id="vendas" class="tab-content active">
+            <button class="btn btn-primary" onclick="openModal('modalVenda')">Inserir Nova Venda</button>
+            
+            <!-- Adicionada lista de vendas do dia -->
+            <h2 style="margin-top: 30px; color: #e91e8c;">Vendas de Hoje</h2>
+            <div id="vendasHoje" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- ABA ESTOQUE -->
+        <div id="estoque" class="tab-content">
+            <button class="btn btn-primary" onclick="openModal('modalProduto')">Inserir Produto</button>
+            
+            <table id="tabelaProdutos">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Produto</th>
+                        <th>Cor</th>
+                        <th>Quantidade</th>
+                        <th>Valor Compra</th>
+                        <th>Valor Venda</th>
+                        <th>Data Cadastro</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <!-- ABA PRÉ-DATADOS -->
+        <div id="pre-datados" class="tab-content">
+            <h2>Pagamentos Pré-Datados</h2>
+            <div id="listaPreDatados" style="margin-top: 20px;"></div>
+        </div>
+
+        <!-- ABA FECHAMENTO -->
+        <div id="fechamento" class="tab-content">
+            <h2>Fechamento e Relatórios</h2>
+            
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="carregarFechamento('diario')">Diário</button>
+                <button class="filter-btn" onclick="carregarFechamento('semanal')">Semanal</button>
+                <button class="filter-btn" onclick="carregarFechamento('mensal')">Mensal</button>
+            </div>
+
+            <div id="periodoInfo" style="text-align:center; color:#666; margin-bottom:20px;"></div>
+
+            <div class="stats-grid" id="statsGrid"></div>
+        </div>
+
+        <!-- ABA LOGS -->
+        <div id="logs" class="tab-content">
+            <h2>Log de Atividades</h2>
+            <div id="logContainer" style="margin-top: 20px; max-height: 600px; overflow-y: auto;"></div>
+        </div>
+
+        <!-- ABA USUÁRIOS -->
+        <div id="usuarios" class="tab-content">
+            <button class="btn btn-primary" onclick="openModal('modalUsuario')">Inserir Novo Usuário</button>
+            
+            <table id="tabelaUsuarios">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Nível</th>
+                        <th>Data Criação</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL PRODUTO -->
+    <div id="modalProduto" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Cadastrar Produto</h2>
+                <button class="close-btn" onclick="closeModal('modalProduto')">&times;</button>
+            </div>
+            <form id="formProduto">
+                <div class="form-group">
+                    <label>Nome do Produto</label>
+                    <input type="text" id="nomeProduto" placeholder="Ex: Vestido" required>
+                </div>
+                <div class="form-group">
+                    <label>Cor Predominante</label>
+                    <input type="text" id="corProduto" placeholder="Ex: Vermelho" required>
+                </div>
+                <!-- Adicionado campo quantidade -->
+                <div class="form-group">
+                    <label>Quantidade</label>
+                    <input type="number" id="quantidadeProduto" placeholder="0" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Valor de Compra (R$)</label>
+                    <input type="number" step="0.01" id="valorCompra" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Valor de Venda (R$)</label>
+                    <input type="number" step="0.01" id="valorVenda" placeholder="0.00" required>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('modalProduto')">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Novo modal para adicionar quantidade -->
+    <div id="modalAdicionarQuantidade" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Adicionar Quantidade ao Estoque</h2>
+                <button class="close-btn" onclick="closeModal('modalAdicionarQuantidade')">&times;</button>
+            </div>
+            <form id="formAdicionarQuantidade">
+                <input type="hidden" id="produtoIdAdicionar">
+                <div class="form-group">
+                    <label id="labelProdutoNome"></label>
+                    <label>Quantidade a Adicionar</label>
+                    <input type="number" id="quantidadeAdicionar" placeholder="0" min="1" required>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('modalAdicionarQuantidade')">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Adicionar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL VENDA -->
+    <div id="modalVenda" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>Nova Venda</h2>
+                <button class="close-btn" onclick="closeModal('modalVenda')">&times;</button>
+            </div>
+            
+            <div class="search-box">
+                <input type="text" id="buscaProduto" placeholder="Buscar por código, nome ou cor...">
+                <button class="btn btn-primary" onclick="buscarProdutos()">Buscar</button>
+            </div>
+
+            <div id="resultadoBusca" class="resultado-busca"></div>
+
+            <h3 style="margin: 20px 0;">Produtos Selecionados</h3>
+            <div id="produtosSelecionados"></div>
+
+            <div class="total-venda" id="totalVenda">Total: R$ 0,00</div>
+
+            <div class="form-group">
+                <label>Forma de Pagamento</label>
+                <!-- Alterado "Parcelado" para "Pré-Datado" -->
+                <div class="payment-buttons" id="paymentButtons">
+                    <div class="payment-btn" onclick="selectPayment('Dinheiro', this)">
+                        <span class="icon">💵</span>
+                        <span>Dinheiro</span>
+                    </div>
+                    <div class="payment-btn" onclick="selectPayment('Cartão de Crédito', this)">
+                        <span class="icon">💳</span>
+                        <span>Crédito</span>
+                    </div>
+                    <div class="payment-btn" onclick="selectPayment('Cartão de Débito', this)">
+                        <span class="icon">💳</span>
+                        <span>Débito</span>
+                    </div>
+                    <div class="payment-btn" onclick="selectPayment('PIX', this)">
+                        <span class="icon">📱</span>
+                        <span>PIX</span>
+                    </div>
+                    <div class="payment-btn" onclick="selectPayment('Pré-Datado', this)">
+                        <span class="icon">📅</span>
+                        <span>Pré-Datado</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn btn-danger" onclick="closeModal('modalVenda')">Cancelar</button>
+                <button type="button" class="btn btn-success" onclick="finalizarVenda()">Finalizar Venda</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para dados do pré-datado -->
+    <div id="modalPreDatado" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Dados do Pré-Datado</h2>
+                <button class="close-btn" onclick="closeModal('modalPreDatado')">&times;</button>
+            </div>
+            <form id="formPreDatado">
+                <div class="form-group">
+                    <label>Nome do Cliente</label>
+                    <input type="text" id="nomeCliente" placeholder="Nome completo" required>
+                </div>
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <input type="tel" id="telefoneCliente" placeholder="(00) 00000-0000" required>
+                </div>
+                <div class="form-group">
+                    <label>Data de Pagamento</label>
+                    <input type="date" id="dataPagamento" required>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('modalPreDatado')">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para negociação -->
+    <div id="modalNegociacao" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Iniciar Cobrança / Negociação</h2>
+                <button class="close-btn" onclick="closeModal('modalNegociacao')">&times;</button>
+            </div>
+            <form id="formNegociacao">
+                <input type="hidden" id="preDatadoIdNegociacao">
+                <div class="form-group">
+                    <label>Descrição da Negociação</label>
+                    <textarea id="descricaoNegociacao" rows="4" style="width: 100%; padding: 12px; border: 2px solid #ffc0cb; border-radius: 12px; font-size: 1em;" placeholder="Descreva o contato e acordo realizado..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Nova Data de Pagamento</label>
+                    <input type="date" id="novaDataPagamento" required>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('modalNegociacao')">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Salvar Negociação</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL USUÁRIO -->
+    <div id="modalUsuario" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Cadastrar Usuário</h2>
+                <button class="close-btn" onclick="closeModal('modalUsuario')">&times;</button>
+            </div>
+            <form id="formUsuario">
+                <div class="form-group">
+                    <label>Nome de Usuário</label>
+                    <input type="text" id="nomeUsuario" placeholder="Digite o nome" required>
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="senhaUsuario" placeholder="Digite a senha" required>
+                </div>
+                <div class="form-group">
+                    <label>Nível de Usuário</label>
+                    <select id="nivelUsuario" required>
+                        <option value="usuario">Usuário</option>
+                        <option value="admin">Administrador</option>
+                    </select>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('modalUsuario')">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let produtosSelecionados = [];
+        let formaPagamentoSelecionada = '';
+        let usuarioAtual = null;
+        let vendaAtualId = null;
+
+        async function verificarSessao() {
+            const response = await fetch('/api/session');
+            const data = await response.json();
+            
+            if (!data.logged_in) {
+                window.location.href = '/login';
+                return;
+            }
+            
+            usuarioAtual = data;
+            document.getElementById('usuarioNome').textContent = data.usuario_nome;
+            document.getElementById('usuarioNivel').textContent = data.usuario_nivel === 'admin' ? 'Administrador' : 'Usuário';
+            
+            // Mostrar abas de admin
+            if (data.usuario_nivel === 'admin') {
+                document.getElementById('btnFechamento').style.display = 'block';
+                document.getElementById('btnLogs').style.display = 'block';
+                document.getElementById('btnUsuarios').style.display = 'block';
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/login';
+        }
+
+        // Trocar aba
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'estoque') {
+                carregarProdutos();
+            } else if (tabName === 'fechamento') {
+                carregarFechamento('diario');
+            } else if (tabName === 'logs') {
+                carregarLogs();
+            } else if (tabName === 'usuarios') {
+                carregarUsuarios();
+            } else if (tabName === 'pre-datados') {
+                carregarPreDatados();
+            } else if (tabName === 'vendas') {
+                carregarVendasHoje();
+            }
+        }
+
+        // Modal
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            if (modalId === 'modalVenda') {
+                produtosSelecionados = [];
+                formaPagamentoSelecionada = '';
+                atualizarProdutosSelecionados();
+                document.querySelectorAll('.payment-btn').forEach(btn => btn.classList.remove('selected'));
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function selectPayment(forma, element) {
+            document.querySelectorAll('.payment-btn').forEach(btn => btn.classList.remove('selected'));
+            element.classList.add('selected');
+            formaPagamentoSelecionada = forma;
+        }
+
+        // Cadastrar Produto
+        document.getElementById('formProduto').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const produto = {
+                nome: document.getElementById('nomeProduto').value,
+                cor: document.getElementById('corProduto').value,
+                quantidade: document.getElementById('quantidadeProduto').value,
+                valor_compra: document.getElementById('valorCompra').value,
+                valor_venda: document.getElementById('valorVenda').value
+            };
+
+            const response = await fetch('/api/produtos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(produto)
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                alert(`Produto cadastrado com sucesso!\nCódigo: ${data.produto.codigo}`);
+                closeModal('modalProduto');
+                document.getElementById('formProduto').reset();
+                carregarProdutos();
+            }
+        });
+
+        // Carregar Produtos
+        async function carregarProdutos() {
+            const response = await fetch('/api/produtos');
+            const produtos = await response.json();
+            
+            const tbody = document.querySelector('#tabelaProdutos tbody');
+            tbody.innerHTML = produtos.map(p => `
+                <tr>
+                    <td><strong>${p.codigo}</strong></td>
+                    <td>${p.nome}</td>
+                    <td>${p.cor}</td>
+                    <!-- Adicionado coluna Quantidade -->
+                    <td><strong>${p.quantidade}</strong></td>
+                    <td>R$ ${parseFloat(p.valor_compra).toFixed(2)}</td>
+                    <td>R$ ${parseFloat(p.valor_venda).toFixed(2)}</td>
+                    <td>${p.data_cadastro}</td>
+                    <!-- Adicionada coluna Ações -->
+                    <td>
+                        <button class="btn btn-primary" style="padding: 8px 15px; font-size: 0.9em;" onclick='abrirAdicionarQuantidade(${JSON.stringify(p)})'>
+                            + Adicionar
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function abrirAdicionarQuantidade(produto) {
+            document.getElementById('produtoIdAdicionar').value = produto.id;
+            document.getElementById('labelProdutoNome').textContent = `Produto: ${produto.nome} - ${produto.cor} (Estoque atual: ${produto.quantidade})`;
+            openModal('modalAdicionarQuantidade');
+        }
+
+        document.getElementById('formAdicionarQuantidade').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('produtoIdAdicionar').value;
+            const quantidade = document.getElementById('quantidadeAdicionar').value;
+
+            const response = await fetch(`/api/produtos/${id}/adicionar-quantidade`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quantidade: parseInt(quantidade) })
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Quantidade adicionada com sucesso!');
+                closeModal('modalAdicionarQuantidade');
+                document.getElementById('formAdicionarQuantidade').reset();
+                carregarProdutos();
+            }
+        });
+
+        // Buscar Produtos
+        async function buscarProdutos() {
+            const termo = document.getElementById('buscaProduto').value;
+            const response = await fetch(`/api/produtos/buscar?termo=${termo}`);
+            const produtos = await response.json();
+            
+            const resultadoDiv = document.getElementById('resultadoBusca');
+            resultadoDiv.innerHTML = produtos.map(p => `
+                <div class="produto-item" onclick='adicionarProduto(${JSON.stringify(p)})'>
+                    <strong>${p.codigo}</strong> - ${p.nome} - ${p.cor}
+                    <br><small>R$ ${parseFloat(p.valor_venda).toFixed(2)}</small>
+                </div>
+            `).join('');
+        }
+
+        // Adicionar Produto à Venda
+        function adicionarProduto(produto) {
+            if (produto.quantidade <= 0) {
+                alert('Produto sem estoque disponível!');
+                return;
+            }
+            
+            const quantidadeDesejada = prompt(`Produto: ${produto.nome}\nEstoque disponível: ${produto.quantidade}\n\nQuantidade a vender:`, '1');
+            
+            if (quantidadeDesejada === null) return;
+            
+            const quantidade = parseInt(quantidadeDesejada);
+            
+            if (isNaN(quantidade) || quantidade <= 0) {
+                alert('Quantidade inválida!');
+                return;
+            }
+            
+            if (quantidade > produto.quantidade) {
+                alert(`Estoque insuficiente! Disponível: ${produto.quantidade}`);
+                return;
+            }
+            
+            const valorVenda = prompt(`Produto: ${produto.nome}\nValor sugerido: R$ ${parseFloat(produto.valor_venda).toFixed(2)}\n\nDigite o valor real de venda:`, produto.valor_venda);
+            
+            if (valorVenda === null) return;
+            
+            const desconto = produto.valor_venda - parseFloat(valorVenda);
+            
+            produtosSelecionados.push({
+                ...produto,
+                quantidade_vendida: quantidade,
+                valor_vendido: parseFloat(valorVenda),
+                desconto: desconto > 0 ? desconto : 0
+            });
+            
+            atualizarProdutosSelecionados();
+            document.getElementById('resultadoBusca').innerHTML = '';
+            document.getElementById('buscaProduto').value = '';
+        }
+
+        // Atualizar Lista de Produtos Selecionados
+        function atualizarProdutosSelecionados() {
+            const container = document.getElementById('produtosSelecionados');
+            
+            if (produtosSelecionados.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999;">Nenhum produto selecionado</p>';
+            } else {
+                container.innerHTML = produtosSelecionados.map((p, index) => `
+                    <div class="produto-selecionado">
+                        <h4>${p.nome} - ${p.cor}</h4>
+                        <div class="produto-info">
+                            <div><strong>Código:</strong> ${p.codigo}</div>
+                            <div><strong>Quantidade:</strong> ${p.quantidade_vendida}</div>
+                            <div><strong>Valor Unit.:</strong> R$ ${p.valor_vendido.toFixed(2)}</div>
+                            <div><strong>Desconto Unit.:</strong> R$ ${p.desconto.toFixed(2)}</div>
+                            <div><strong>Total:</strong> R$ ${((p.valor_vendido - p.desconto) * p.quantidade_vendida).toFixed(2)}</div>
+                        </div>
+                        <button class="btn btn-danger" style="margin-top:10px;" onclick="removerProduto(${index})">Remover</button>
+                    </div>
+                `).join('');
+            }
+            
+            calcularTotal();
+        }
+
+        // Remover Produto
+        function removerProduto(index) {
+            produtosSelecionados.splice(index, 1);
+            atualizarProdutosSelecionados();
+        }
+
+        // Calcular Total
+        function calcularTotal() {
+            const total = produtosSelecionados.reduce((sum, p) => sum + ((p.valor_vendido - p.desconto) * p.quantidade_vendida), 0);
+            document.getElementById('totalVenda').textContent = `Total: R$ ${total.toFixed(2)}`;
+        }
+
+        async function finalizarVenda() {
+            if (produtosSelecionados.length === 0) {
+                alert('Adicione produtos à venda!');
+                return;
+            }
+
+            if (!formaPagamentoSelecionada) {
+                alert('Selecione uma forma de pagamento!');
+                return;
+            }
+
+            const total = produtosSelecionados.reduce((sum, p) => sum + ((p.valor_vendido - p.desconto) * p.quantidade_vendida), 0);
+            
+            const venda = {
+                valor_total: total,
+                forma_pagamento: formaPagamentoSelecionada,
+                itens: produtosSelecionados.map(p => ({
+                    produto_id: p.id,
+                    valor_vendido: p.valor_vendido,
+                    desconto: p.desconto,
+                    quantidade: p.quantidade_vendida
+                }))
+            };
+
+            const response = await fetch('/api/vendas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(venda)
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                vendaAtualId = data.venda_id;
+                
+                // Se for pré-datado, abre modal para dados do cliente
+                if (formaPagamentoSelecionada === 'Pré-Datado') {
+                    closeModal('modalVenda');
+                    openModal('modalPreDatado');
+                } else {
+                    const gerarRecibo = confirm(`Venda finalizada com sucesso!\nNúmero: ${data.numero_venda}\n\nDeseja gerar o recibo?`);
+                    
+                    if (gerarRecibo) {
+                        window.open(`/api/vendas/${data.venda_id}/recibo`, '_blank');
+                    }
+                    
+                    closeModal('modalVenda');
+                    produtosSelecionados = [];
+                    carregarVendasHoje();
+                }
+            } else {
+                alert(data.message || 'Erro ao finalizar venda');
+            }
+        }
+
+        document.getElementById('formPreDatado').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const total = produtosSelecionados.reduce((sum, p) => sum + ((p.valor_vendido - p.desconto) * p.quantidade_vendida), 0);
+            
+            const preDatado = {
+                venda_id: vendaAtualId,
+                nome_cliente: document.getElementById('nomeCliente').value,
+                telefone: document.getElementById('telefoneCliente').value,
+                data_pagamento: document.getElementById('dataPagamento').value,
+                valor_total: total
+            };
+
+            const response = await fetch('/api/pre-datados', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(preDatado)
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Pré-datado cadastrado com sucesso!');
+                closeModal('modalPreDatado');
+                document.getElementById('formPreDatado').reset();
+                produtosSelecionados = [];
+                carregarVendasHoje();
+            }
+        });
+
+        async function carregarVendasHoje() {
+            const response = await fetch('/api/vendas');
+            const vendas = await response.json();
+            
+            const container = document.getElementById('vendasHoje');
+            
+            if (vendas.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999; padding: 30px;">Nenhuma venda realizada hoje</p>';
+            } else {
+                container.innerHTML = vendas.map(venda => {
+                    const itensHtml = venda.itens.map(item => `
+                        <div style="padding: 8px 0; border-bottom: 1px solid #ffd6e7;">
+                            <strong>${item.produto_nome}</strong> - ${item.produto_cor}
+                            <br>
+                            <small>
+                                Qtd: ${item.quantidade} | 
+                                Valor Unit.: R$ ${item.valor_vendido.toFixed(2)} | 
+                                Desconto: R$ ${item.desconto.toFixed(2)} | 
+                                Total: R$ ${((item.valor_vendido - item.desconto) * item.quantidade).toFixed(2)}
+                            </small>
+                        </div>
+                    `).join('');
+                    
+                    return `
+                        <div style="background: white; border: 3px solid #ff69b4; border-radius: 15px; padding: 20px; margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 2px solid #ffc0cb;">
+                                <div>
+                                    <h3 style="color: #e91e8c; margin: 0;">Venda #${venda.numero_venda}</h3>
+                                    <small style="color: #666;">${venda.data_venda}</small>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="background: linear-gradient(135deg, #ff69b4 0%, #e91e8c 100%); color: white; padding: 10px 20px; border-radius: 10px; font-size: 1.2em; font-weight: bold;">
+                                        R$ ${venda.valor_total.toFixed(2)}
+                                    </div>
+                                    <small style="color: #666; display: block; margin-top: 5px;">${venda.forma_pagamento}</small>
+                                </div>
+                            </div>
+                            <div style="margin-top: 15px;">
+                                <strong style="color: #e91e8c;">Produtos:</strong>
+                                ${itensHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+
+        async function carregarPreDatados() {
+            const response = await fetch('/api/pre-datados');
+            const preDatados = await response.json();
+            
+            const container = document.getElementById('listaPreDatados');
+            
+            if (preDatados.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999;">Nenhum pré-datado pendente</p>';
+            } else {
+                container.innerHTML = preDatados.map(pd => `
+                    <div class="pre-datado-card ${pd.atrasado ? 'vencido' : ''}">
+                        <h4>${pd.nome_cliente}</h4>
+                        <div class="pre-datado-info">
+                            <div><strong>Telefone:</strong> ${pd.telefone}</div>
+                            <div><strong>Valor:</strong> R$ ${pd.valor_total.toFixed(2)}</div>
+                            <div><strong>Vencimento:</strong> ${pd.data_pagamento}</div>
+                            <div><strong>Status:</strong> ${pd.atrasado ? '⚠️ Vencido' : '✅ No Prazo'}</div>
+                        </div>
+                        <div class="pre-datado-actions">
+                            ${pd.atrasado ? `
+                                <button class="btn btn-primary" onclick="abrirNegociacao(${pd.id})">Iniciar Cobrança</button>
+                                <button class="btn btn-success" onclick="marcarComoPago(${pd.id})">Pago</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function abrirNegociacao(id) {
+            document.getElementById('preDatadoIdNegociacao').value = id;
+            openModal('modalNegociacao');
+        }
+
+        document.getElementById('formNegociacao').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('preDatadoIdNegociacao').value;
+            const negociacao = {
+                negociacao: document.getElementById('descricaoNegociacao').value,
+                nova_data: document.getElementById('novaDataPagamento').value
+            };
+
+            const response = await fetch(`/api/pre-datados/${id}/negociar`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(negociacao)
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Negociação registrada com sucesso!');
+                closeModal('modalNegociacao');
+                document.getElementById('formNegociacao').reset();
+                carregarPreDatados();
+            }
+        });
+
+        async function marcarComoPago(id) {
+            if (!confirm('Confirma o pagamento deste pré-datado?')) return;
+            
+            const response = await fetch(`/api/pre-datados/${id}/pagar`, {
+                method: 'POST'
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Pré-datado marcado como pago!');
+                carregarPreDatados();
+            }
+        }
+
+        async function carregarFechamento(periodo) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const response = await fetch(`/api/fechamento?periodo=${periodo}`);
+            const data = await response.json();
+            
+            document.getElementById('periodoInfo').innerHTML = `
+                <strong>Período:</strong> ${data.data_inicio} até ${data.data_fim}
+            `;
+            
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card">
+                    <h3>Produtos Cadastrados</h3>
+                    <div class="value">${data.produtos_cadastrados}</div>
+                </div>
+                <div class="stat-card warning">
+                    <h3>Total Investido</h3>
+                    <div class="value">R$ ${data.total_investimento.toFixed(2)}</div>
+                </div>
+                <div class="stat-card info">
+                    <h3>Lucro Presumido (Estoque)</h3>
+                    <div class="value">R$ ${data.lucro_presumido_estoque.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Quantidade de Vendas</h3>
+                    <div class="value">${data.quantidade_vendas}</div>
+                </div>
+                <div class="stat-card success">
+                    <h3>Total de Vendas</h3>
+                    <div class="value">R$ ${data.total_vendas.toFixed(2)}</div>
+                </div>
+                <div class="stat-card warning">
+                    <h3>Custo dos Produtos Vendidos</h3>
+                    <div class="value">R$ ${data.custo_produtos_vendidos.toFixed(2)}</div>
+                </div>
+                <div class="stat-card success">
+                    <h3>Lucro Real (Vendas)</h3>
+                    <div class="value">R$ ${data.lucro_real.toFixed(2)}</div>
+                </div>
+                <div class="stat-card info">
+                    <h3>Pré-Datados Pagos</h3>
+                    <div class="value">R$ ${data.total_pre_datados_pagos.toFixed(2)}</div>
+                </div>
+            `;
+        }
+
+        async function carregarLogs() {
+            const response = await fetch('/api/logs');
+            const logs = await response.json();
+            
+            const container = document.getElementById('logContainer');
+            container.innerHTML = logs.map(log => `
+                <div class="log-entry">
+                    <div class="log-time">${log.data_hora}</div>
+                    <div class="log-user">${log.usuario}</div>
+                    <div class="log-action"><strong>${log.acao}</strong></div>
+                    ${log.detalhes ? `<div class="log-details">${log.detalhes}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function carregarUsuarios() {
+            const response = await fetch('/api/usuarios');
+            const usuarios = await response.json();
+            
+            const tbody = document.querySelector('#tabelaUsuarios tbody');
+            tbody.innerHTML = usuarios.map(u => `
+                <tr>
+                    <td><strong>${u.nome}</strong></td>
+                    <td>${u.nivel === 'admin' ? 'Administrador' : 'Usuário'}</td>
+                    <td>${u.data_criacao}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('formUsuario').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const usuario = {
+                nome: document.getElementById('nomeUsuario').value,
+                senha: document.getElementById('senhaUsuario').value,
+                nivel: document.getElementById('nivelUsuario').value
+            };
+
+            const response = await fetch('/api/usuarios', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(usuario)
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                alert('Usuário cadastrado com sucesso!');
+                closeModal('modalUsuario');
+                document.getElementById('formUsuario').reset();
+                carregarUsuarios();
+            } else {
+                alert(data.message || 'Erro ao cadastrar usuário');
+            }
+        });
+
+        // Inicializar
+        verificarSessao().then(() => {
+            carregarVendasHoje();
+        });
+    </script>
+</body>
+</html>

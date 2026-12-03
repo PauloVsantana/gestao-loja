@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - {{ loja_nome }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            /* Cores inspiradas no logo rosa/pink */
+            background: linear-gradient(135deg, #ffc0cb 0%, #ff69b4 50%, #e91e8c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Colunas laterais com logos em loop */
+        .logo-column {
+            position: fixed;
+            width: 80px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            animation: scrollUp 20s linear infinite;
+        }
+
+        .logo-column.left {
+            left: 20px;
+        }
+
+        .logo-column.right {
+            right: 20px;
+        }
+
+        .logo-column img {
+            width: 60px;
+            height: auto;
+            opacity: 0.3;
+            filter: brightness(0) invert(1);
+        }
+
+        @keyframes scrollUp {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-50%);
+            }
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 450px;
+            animation: slideIn 0.5s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        /* Logo na página de login */
+        .login-header img {
+            max-width: 250px;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+        .login-header h1 {
+            color: #e91e8c;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-family: 'Georgia', serif;
+        }
+
+        .login-header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #333;
+            font-size: 1em;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ffc0cb;
+            border-radius: 15px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #e91e8c;
+            box-shadow: 0 0 0 3px rgba(233, 30, 140, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #ff69b4 0%, #e91e8c 100%);
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(233, 30, 140, 0.4);
+        }
+
+        .error-message {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Colunas laterais com logo em loop -->
+    <div class="logo-column left">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+    </div>
+
+    <div class="logo-column right">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+        <img src="/static/logo.png" alt="Logo">
+    </div>
+
+    <div class="login-container">
+        <div class="login-header">
+            <!-- Logo da loja -->
+            <img src="/static/logo.png" alt="{{ loja_nome }}">
+            <p>Sistema de Gerenciamento</p>
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Usuário</label>
+                <input type="text" id="nome" placeholder="Digite seu usuário" required>
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="senha" placeholder="Digite sua senha" required>
+            </div>
+            <button type="submit" class="btn-login">Entrar</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const nome = document.getElementById('nome').value;
+            const senha = document.getElementById('senha').value;
+            const errorMessage = document.getElementById('errorMessage');
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nome, senha })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    window.location.href = '/';
+                } else {
+                    errorMessage.textContent = data.message || 'Usuário ou senha inválidos';
+                    errorMessage.style.display = 'block';
+                }
+            } catch (error) {
+                errorMessage.textContent = 'Erro ao fazer login. Tente novamente.';
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
