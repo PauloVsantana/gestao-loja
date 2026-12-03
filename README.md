@@ -1,5 +1,7 @@
 # Gestão de loja para pequenas empresas
 
+![Capa do projeto](docs/capa.png)
+
 Sistema web para lojas pequenas (feito para uma boutique de roupas) controlarem **estoque, vendas, pré-datados e fechamento de caixa** sem planilha. Roda em um computador da loja, com login por usuário e registro de tudo o que cada um fez.
 
 ## Funcionalidades
